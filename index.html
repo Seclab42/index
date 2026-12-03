@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SecLab42 — Consultoría en Ciberseguridad e Infraestructura Técnica</title>
+<meta name="description" content="SecLab42: asesoría, consultoría y auditorías de ciberseguridad. Instalación y reparación de CCTV, computadoras y laptops.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2218%22 fill=%22%230B0F14%22/><text x=%2250%22 y=%2266%22 font-family=%22monospace%22 font-size=%2244%22 fill=%22%23F4C542%22 text-anchor=%22middle%22>42</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0B0F14;
+    --panel:#121821;
+    --panel-2:#161E29;
+    --line:#26313E;
+    --text:#E7EDF3;
+    --muted:#8FA1B3;
+    --signal:#F4C542;   /* amarillo señal / cinta de seguridad */
+    --cyan:#4FD1C5;     /* dato / verificado */
+    --danger:#FF5C5C;   /* alerta */
+    --radius:4px;
+    --maxw:1120px;
+  }
+
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--text);
+    font-family:'Inter', system-ui, sans-serif;
+    line-height:1.55;
+    -webkit-font-smoothing:antialiased;
+  }
+  h1,h2,h3{
+    font-family:'Space Grotesk', sans-serif;
+    line-height:1.15;
+    margin:0 0 .5em;
+    letter-spacing:-.01em;
+  }
+  .mono{font-family:'JetBrains Mono', monospace;}
+  a{color:inherit;}
+  img{max-width:100%;display:block;}
+  .wrap{max-width:var(--maxw); margin:0 auto; padding:0 24px;}
+  section{padding:96px 0;}
+  .eyebrow{
+    font-family:'JetBrains Mono', monospace;
+    font-size:.78rem;
+    letter-spacing:.12em;
+    text-transform:uppercase;
+    color:var(--signal);
+    display:flex; align-items:center; gap:10px;
+    margin-bottom:14px;
+  }
+  .eyebrow::before{
+    content:"";
+    width:8px; height:8px;
+    background:var(--signal);
+    display:inline-block;
+    clip-path:polygon(50% 0%,100% 100%,0% 100%);
+  }
+
+  /* ---------- hazard stripe: elemento distintivo recurrente ---------- */
+  .hazard{
+    height:8px;
+    background:repeating-linear-gradient(135deg, var(--signal) 0 18px, #1a1408 18px 36px);
+    background-size:51px 8px;
+  }
+
+  /* ---------- header / nav ---------- */
+  header{
+    position:sticky; top:0; z-index:50;
+    background:rgba(11,15,20,.88);
+    backdrop-filter:blur(8px);
+    border-bottom:1px solid var(--line);
+  }
+  .navbar{
+    display:flex; align-items:center; justify-content:space-between;
+    padding:16px 24px; max-width:var(--maxw); margin:0 auto;
+  }
+  .brand{
+    display:flex; align-items:center; gap:10px;
+    font-family:'Space Grotesk', sans-serif;
+    font-weight:700; font-size:1.15rem;
+    text-decoration:none; color:var(--text);
+  }
+  .brand .tag{
+    font-family:'JetBrains Mono', monospace;
+    font-size:.65rem; color:var(--bg);
+    background:var(--signal);
+    padding:2px 6px; border-radius:2px;
+    font-weight:600; letter-spacing:.04em;
+  }
+  nav ul{ list-style:none; display:flex; gap:28px; margin:0; padding:0; }
+  nav a{
+    text-decoration:none; color:var(--muted); font-size:.92rem; font-weight:500;
+    transition:color .15s ease;
+  }
+  nav a:hover, nav a:focus-visible{ color:var(--text); }
+  .navbar .cta{
+    background:var(--signal); color:#151105; padding:9px 18px;
+    border-radius:var(--radius); font-weight:600; font-size:.9rem;
+    text-decoration:none; white-space:nowrap;
+  }
+  .nav-toggle{ display:none; }
+
+  /* ---------- hero ---------- */
+  .hero{
+    padding:88px 0 64px;
+    position:relative;
+    overflow:hidden;
+  }
+  .hero .wrap{
+    display:grid;
+    grid-template-columns:1.05fr .95fr;
+    gap:56px;
+    align-items:center;
+  }
+  .hero h1{
+    font-size:clamp(2.1rem, 4.4vw, 3.4rem);
+    max-width:15ch;
+  }
+  .hero h1 .hl{ color:var(--signal); }
+  .hero p.lead{
+    color:var(--muted);
+    font-size:1.08rem;
+    max-width:46ch;
+    margin-bottom:28px;
+  }
+  .hero-ctas{ display:flex; gap:14px; flex-wrap:wrap; }
+  .btn{
+    display:inline-flex; align-items:center; gap:8px;
+    padding:13px 22px; border-radius:var(--radius);
+    text-decoration:none; font-weight:600; font-size:.94rem;
+    border:1px solid transparent; cursor:pointer;
+  }
+  .btn-primary{ background:var(--signal); color:#151105; }
+  .btn-primary:hover{ background:#ffd35c; }
+  .btn-ghost{ border-color:var(--line); color:var(--text); }
+  .btn-ghost:hover{ border-color:var(--muted); }
+
+  /* terminal signature element */
+  .terminal{
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:6px;
+    overflow:hidden;
+    box-shadow:0 30px 60px -30px rgba(0,0,0,.6);
+  }
+  .terminal .bar{
+    display:flex; align-items:center; gap:8px;
+    padding:10px 14px;
+    background:var(--panel-2);
+    border-bottom:1px solid var(--line);
+  }
+  .terminal .dot{ width:9px; height:9px; border-radius:50%; background:#3a4552; }
+  .terminal .bar span.label{
+    margin-left:8px; font-family:'JetBrains Mono', monospace;
+    font-size:.72rem; color:var(--muted);
+  }
+  .terminal .body{
+    padding:18px 20px 22px;
+    font-family:'JetBrains Mono', monospace;
+    font-size:.82rem;
+    color:#B9C6D2;
+    min-height:230px;
+  }
+  .terminal .body .prompt{ color:var(--cyan); }
+  .terminal .line{ display:flex; gap:10px; opacity:0; animation:reveal .4s ease forwards; white-space:pre-wrap;}
+  .terminal .ok{ color:#7EE0B8; }
+  .terminal .warn{ color:var(--signal); }
+  .terminal .idx{ color:#4a5a6a; }
+  .cursor{
+    display:inline-block; width:7px; height:14px; background:var(--cyan);
+    animation:blink 1s step-end infinite; vertical-align:text-bottom; margin-left:4px;
+  }
+  @keyframes reveal{ to{ opacity:1; } }
+  @keyframes blink{ 50%{ opacity:0; } }
+
+  /* ---------- section headers ---------- */
+  .section-head{ max-width:56ch; margin-bottom:48px; }
+  .section-head h2{ font-size:clamp(1.6rem,3vw,2.2rem); }
+  .section-head p{ color:var(--muted); font-size:1.02rem; }
+
+  /* ---------- servicios ---------- */
+  .track-label{
+    font-family:'JetBrains Mono', monospace; font-size:.72rem;
+    letter-spacing:.1em; text-transform:uppercase; color:var(--cyan);
+    margin-bottom:22px; display:block;
+  }
+  .services-grid{
+    display:grid;
+    grid-template-columns:repeat(2, 1fr);
+    gap:48px;
+  }
+  .service-col{
+    border:1px solid var(--line);
+    border-radius:8px;
+    background:var(--panel);
+    padding:30px 28px 6px;
+  }
+  .service-col.digital{ border-top:3px solid var(--cyan); }
+  .service-col.physical{ border-top:3px solid var(--signal); }
+  .service-col h3{ font-size:1.25rem; }
+  .service-list{ list-style:none; margin:22px 0 0; padding:0; }
+  .service-list li{
+    padding:16px 0; border-top:1px solid var(--line);
+    display:flex; gap:14px; align-items:baseline;
+  }
+  .service-list li:first-child{ border-top:none; }
+  .service-list .num{
+    font-family:'JetBrains Mono', monospace; color:var(--muted); font-size:.8rem; flex-shrink:0;
+  }
+  .service-list strong{ display:block; font-size:1rem; margin-bottom:3px; }
+  .service-list span.desc{ color:var(--muted); font-size:.92rem; }
+
+  /* ---------- proceso de auditoría ---------- */
+  .process{ background:var(--panel-2); border-top:1px solid var(--line); border-bottom:1px solid var(--line); }
+  .steps{
+    display:grid; grid-template-columns:repeat(4,1fr); gap:0;
+    counter-reset:step;
+    border:1px solid var(--line); border-radius:8px; overflow:hidden;
+  }
+  .step{
+    padding:28px 24px; background:var(--panel);
+    border-left:1px solid var(--line);
+  }
+  .step:first-child{ border-left:none; }
+  .step .step-num{
+    font-family:'JetBrains Mono', monospace; color:var(--signal);
+    font-size:.85rem; margin-bottom:14px; display:block;
+  }
+  .step h3{ font-size:1.02rem; margin-bottom:8px; }
+  .step p{ color:var(--muted); font-size:.9rem; margin:0; }
+
+  /* ---------- por qué ---------- */
+  .why-grid{
+    display:grid; grid-template-columns:repeat(3,1fr); gap:32px;
+  }
+  .why-card{ padding:0; }
+  .why-card .icon{
+    width:42px; height:42px; border:1px solid var(--line); border-radius:6px;
+    display:flex; align-items:center; justify-content:center;
+    margin-bottom:18px; color:var(--signal); font-family:'JetBrains Mono',monospace; font-size:1rem;
+  }
+  .why-card h3{ font-size:1.05rem; }
+  .why-card p{ color:var(--muted); font-size:.92rem; margin:0; }
+
+  /* ---------- contacto ---------- */
+  .contact-wrap{
+    display:grid; grid-template-columns:1fr 1fr; gap:56px;
+  }
+  .contact-info h2{ font-size:1.8rem; }
+  .contact-info p{ color:var(--muted); }
+  .contact-list{ list-style:none; padding:0; margin:32px 0 0; }
+  .contact-list li{
+    display:flex; gap:14px; padding:14px 0; border-top:1px solid var(--line);
+  }
+  .contact-list li:first-child{ border-top:none; }
+  .contact-list .k{ font-family:'JetBrains Mono', monospace; color:var(--muted); font-size:.78rem; min-width:88px; text-transform:uppercase; letter-spacing:.06em; padding-top:2px;}
+  .contact-list a{ text-decoration:none; }
+  .contact-list a:hover{ color:var(--signal); }
+
+  form.audit-form{
+    background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:32px;
+  }
+  .audit-form .field{ margin-bottom:18px; }
+  .audit-form label{
+    display:block; font-family:'JetBrains Mono', monospace; font-size:.74rem;
+    color:var(--muted); text-transform:uppercase; letter-spacing:.06em; margin-bottom:8px;
+  }
+  .audit-form input, .audit-form select, .audit-form textarea{
+    width:100%; background:var(--bg); border:1px solid var(--line); color:var(--text);
+    padding:12px 14px; border-radius:var(--radius); font-family:'Inter',sans-serif; font-size:.94rem;
+  }
+  .audit-form input:focus, .audit-form select:focus, .audit-form textarea:focus{
+    outline:2px solid var(--cyan); outline-offset:1px; border-color:var(--cyan);
+  }
+  .audit-form textarea{ resize:vertical; min-height:100px; }
+  .audit-form .btn{ width:100%; justify-content:center; margin-top:6px; }
+  .form-note{ font-size:.8rem; color:var(--muted); margin-top:14px; }
+
+  /* ---------- footer ---------- */
+  footer{ padding:40px 0; }
+  .footer-row{
+    display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:16px;
+    color:var(--muted); font-size:.85rem;
+  }
+  .footer-row .brand{ font-size:1rem; }
+
+  /* ---------- utils ---------- */
+  .skip-link{
+    position:absolute; left:-999px; top:auto;
+    background:var(--signal); color:#000; padding:10px 16px; z-index:100;
+  }
+  .skip-link:focus{ left:16px; top:16px; }
+
+  :focus-visible{ outline:2px solid var(--cyan); outline-offset:2px; }
+
+  @media (max-width: 880px){
+    .hero .wrap{ grid-template-columns:1fr; }
+    .services-grid{ grid-template-columns:1fr; }
+    .steps{ grid-template-columns:1fr 1fr; }
+    .step{ border-left:none; border-top:1px solid var(--line); }
+    .step:nth-child(1), .step:nth-child(2){ border-top:none; }
+    .why-grid{ grid-template-columns:1fr; }
+    .contact-wrap{ grid-template-columns:1fr; }
+    nav ul{ display:none; }
+  }
+  @media (max-width:520px){
+    .steps{ grid-template-columns:1fr; }
+    .step{ border-top:1px solid var(--line) !important; }
+    .step:first-child{ border-top:none !important; }
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    html{ scroll-behavior:auto; }
+    .terminal .line{ animation:none; opacity:1; }
+    .cursor{ animation:none; }
+  }
+</style>
+</head>
+<body>
+
+<a class="skip-link" href="#contenido">Saltar al contenido</a>
+
+<div class="hazard" aria-hidden="true"></div>
+
+<header>
+  <div class="navbar">
+    <a class="brand" href="#top">SecLab42 <span class="tag">SEC//OPS</span></a>
+    <nav aria-label="Navegación principal">
+      <ul>
+        <li><a href="#servicios">Servicios</a></li>
+        <li><a href="#proceso">Proceso</a></li>
+        <li><a href="#por-que">Por qué nosotros</a></li>
+        <li><a href="#contacto">Contacto</a></li>
+      </ul>
+    </nav>
+    <a class="cta" href="#contacto">Agendar diagnóstico</a>
+  </div>
+</header>
+
+<main id="contenido">
+
+  <!-- HERO -->
+  <section class="hero" id="top">
+    <div class="wrap">
+      <div>
+        <p class="eyebrow">Consultoría en ciberseguridad &amp; soporte técnico</p>
+        <h1>Blindamos tu <span class="hl">información</span> y mantenemos tus equipos funcionando.</h1>
+        <p class="lead">SecLab42 es una consultoría enfocada en pequeñas y medianas empresas. Hacemos auditorías de ciberseguridad, asesoría técnica y también instalamos y reparamos CCTV, computadoras y laptops. Un solo equipo para lo digital y lo físico.</p>
+        <div class="hero-ctas">
+          <a class="btn btn-primary" href="#contacto">Solicitar auditoría</a>
+          <a class="btn btn-ghost" href="#servicios">Ver servicios</a>
+        </div>
+      </div>
+
+      <div class="terminal" role="img" aria-label="Simulación de un escaneo de seguridad mostrando resultados de verificación">
+        <div class="bar">
+          <span class="dot" style="background:#FF5C5C"></span>
+          <span class="dot" style="background:#F4C542"></span>
+          <span class="dot" style="background:#3DDC97"></span>
+          <span class="label">seclab42 — auditoria.log</span>
+        </div>
+        <div class="body" id="termBody"></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="hazard" aria-hidden="true"></div>
+
+  <!-- SERVICIOS -->
+  <section id="servicios">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">Lo que hacemos</p>
+        <h2>Dos frentes, un mismo estándar de trabajo</h2>
+        <p>Cubrimos la parte digital de tu seguridad y también el equipo físico que la sostiene.</p>
+      </div>
+
+      <div class="services-grid">
+        <div class="service-col digital">
+          <span class="track-label">// Ciberseguridad</span>
+          <h3>Asesoría, consultoría y auditoría</h3>
+          <ul class="service-list">
+            <li>
+              <span class="num">01</span>
+              <div>
+                <strong>Auditorías de ciberseguridad</strong>
+                <span class="desc">Revisión de redes, sistemas y accesos para detectar vulnerabilidades antes de que alguien más lo haga.</span>
+              </div>
+            </li>
+            <li>
+              <span class="num">02</span>
+              <div>
+                <strong>Consultoría en seguridad de la información</strong>
+                <span class="desc">Diagnóstico de riesgos y plan de acción priorizado, adaptado al tamaño de tu operación.</span>
+              </div>
+            </li>
+            <li>
+              <span class="num">03</span>
+              <div>
+                <strong>Asesoría en cumplimiento y buenas prácticas</strong>
+                <span class="desc">Políticas de contraseñas, respaldo de información, control de accesos y protocolos de respuesta.</span>
+              </div>
+            </li>
+            <li>
+              <span class="num">04</span>
+              <div>
+                <strong>Capacitación al personal</strong>
+                <span class="desc">Talleres cortos para que tu equipo reconozca phishing, fraudes y malas prácticas comunes.</span>
+              </div>
+            </li>
+          </ul>
+        </div>
+
+        <div class="service-col physical">
+          <span class="track-label">// Infraestructura técnica</span>
+          <h3>Instalación y reparación</h3>
+          <ul class="service-list">
+            <li>
+              <span class="num">01</span>
+              <div>
+                <strong>Sistemas de CCTV</strong>
+                <span class="desc">Instalación, configuración y mantenimiento de cámaras de videovigilancia, con acceso remoto seguro.</span>
+              </div>
+            </li>
+            <li>
+              <span class="num">02</span>
+              <div>
+                <strong>Computadoras y laptops</strong>
+                <span class="desc">Diagnóstico, reparación de hardware, formateo, optimización y actualización de equipos.</span>
+              </div>
+            </li>
+            <li>
+              <span class="num">03</span>
+              <div>
+                <strong>Configuración de redes</strong>
+                <span class="desc">Instalación de routers, redes cableadas e inalámbricas, y segmentación básica para mayor seguridad.</span>
+              </div>
+            </li>
+            <li>
+              <span class="num">04</span>
+              <div>
+                <strong>Mantenimiento preventivo</strong>
+                <span class="desc">Revisiones periódicas para reducir fallas y prolongar la vida útil de tu equipo de cómputo.</span>
+              </div>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PROCESO -->
+  <section id="proceso" class="process">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">Metodología</p>
+        <h2>Así trabajamos una auditoría</h2>
+        <p>Un proceso ordenado, pensado para no interrumpir tu operación diaria.</p>
+      </div>
+
+      <div class="steps">
+        <div class="step">
+          <span class="step-num mono">01 · Diagnóstico</span>
+          <h3>Levantamiento inicial</h3>
+          <p>Revisamos equipos, redes y accesos actuales para entender el punto de partida.</p>
+        </div>
+        <div class="step">
+          <span class="step-num mono">02 · Análisis</span>
+          <h3>Detección de riesgos</h3>
+          <p>Identificamos vulnerabilidades y las clasificamos por nivel de urgencia.</p>
+        </div>
+        <div class="step">
+          <span class="step-num mono">03 · Plan de acción</span>
+          <h3>Recomendaciones claras</h3>
+          <p>Entregamos un reporte entendible, sin tecnicismos innecesarios, con pasos concretos.</p>
+        </div>
+        <div class="step">
+          <span class="step-num mono">04 · Implementación</span>
+          <h3>Corrección y soporte</h3>
+          <p>Aplicamos las mejoras, instalamos o reparamos lo necesario y damos seguimiento.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- POR QUÉ -->
+  <section id="por-que">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">Por qué SecLab42</p>
+        <h2>Un solo proveedor para lo digital y lo físico</h2>
+      </div>
+
+      <div class="why-grid">
+        <div class="why-card">
+          <div class="icon mono">01</div>
+          <h3>Trato directo</h3>
+          <p>Hablas con quien hace el trabajo, sin intermediarios ni tickets perdidos.</p>
+        </div>
+        <div class="why-card">
+          <div class="icon mono">02</div>
+          <h3>Reportes claros</h3>
+          <p>Explicamos los hallazgos en lenguaje simple, para que puedas decidir con información real.</p>
+        </div>
+        <div class="why-card">
+          <div class="icon mono">03</div>
+          <h3>Servicio integral</h3>
+          <p>De la auditoría a la instalación: cubrimos el diagnóstico y también la solución física.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="hazard" aria-hidden="true"></div>
+
+  <!-- CONTACTO -->
+  <section id="contacto">
+    <div class="wrap">
+      <div class="contact-wrap">
+        <div class="contact-info">
+          <p class="eyebrow">Contacto</p>
+          <h2>Cuéntanos qué necesitas revisar</h2>
+          <p>Escríbenos y te contactamos para agendar un diagnóstico inicial sin costo.</p>
+
+          <ul class="contact-list">
+            <li>
+              <span class="k">Correo</span>
+              <a href="mailto:d15540r@seclab42.com">d15540r@seclab42.com</a>
+            </li>
+            <li>
+              <span class="k">Teléfono</span>
+              <a href="tel:+526862449672">+52 686 244 9672</a>
+            </li>
+            <li>
+              <span class="k">WhatsApp</span>
+              <a href="https://wa.me/526862449672" target="_blank" rel="noopener">Enviar mensaje directo</a>
+            </li>
+            <li>
+              <span class="k">Zona</span>
+              <span>Servicio local y remoto según el proyecto</span>
+            </li>
+          </ul>
+        </div>
+
+        <form class="audit-form" id="contactForm">
+          <div class="field">
+            <label for="nombre">Nombre</label>
+            <input type="text" id="nombre" name="nombre" required autocomplete="name">
+          </div>
+          <div class="field">
+            <label for="empresa">Empresa (opcional)</label>
+            <input type="text" id="empresa" name="empresa" autocomplete="organization">
+          </div>
+          <div class="field">
+            <label for="correo">Correo</label>
+            <input type="email" id="correo" name="correo" required autocomplete="email">
+          </div>
+          <div class="field">
+            <label for="servicio">Servicio de interés</label>
+            <select id="servicio" name="servicio">
+              <option>Auditoría de ciberseguridad</option>
+              <option>Consultoría / asesoría</option>
+              <option>Instalación de CCTV</option>
+              <option>Reparación de computadora o laptop</option>
+              <option>Otro</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="mensaje">Mensaje</label>
+            <textarea id="mensaje" name="mensaje" placeholder="Cuéntanos brevemente qué necesitas..." required></textarea>
+          </div>
+          <button type="submit" class="btn btn-primary">Enviar solicitud</button>
+          <p class="form-note">Al enviar, se abrirá tu programa de correo con el mensaje ya redactado hacia d15540r@seclab42.com.</p>
+        </form>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap footer-row">
+    <span class="brand mono">SecLab42</span>
+    <span>© <span id="year"></span> SecLab42. Todos los derechos reservados.</span>
+    <span>Ciberseguridad · CCTV · Cómputo</span>
+  </div>
+</footer>
+
+<script>
+  document.getElementById('year').textContent = new Date().getFullYear();
+
+  // ---- Terminal signature animation ----
+  const lines = [
+    { t: '$ seclab42 --scan target=empresa.local', cls: 'prompt' },
+    { t: '[01] verificando puertos abiertos ................ ', extra: 'OK', cls: 'ok' },
+    { t: '[02] revisando políticas de contraseñas ........... ', extra: 'ALERTA', cls: 'warn' },
+    { t: '[03] validando respaldo de información ............ ', extra: 'OK', cls: 'ok' },
+    { t: '[04] comprobando accesos remotos .................. ', extra: 'ALERTA', cls: 'warn' },
+    { t: '[05] estado de cámaras CCTV ........................ ', extra: 'OK', cls: 'ok' },
+    { t: '$ generando reporte de auditoría', cls: 'prompt' },
+  ];
+
+  const termBody = document.getElementById('termBody');
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function renderLine(item, delay){
+    const div = document.createElement('div');
+    div.className = 'line';
+    if(!reduceMotion){ div.style.animationDelay = delay + 's'; }
+    if(item.extra){
+      div.innerHTML = `<span class="idx"></span><span>${item.t}</span><span class="${item.cls}">${item.extra}</span>`;
+    } else {
+      div.innerHTML = `<span class="${item.cls}">${item.t}</span>`;
+    }
+    termBody.appendChild(div);
+  }
+
+  lines.forEach((item, i) => renderLine(item, i * 0.55));
+
+  const cursor = document.createElement('span');
+  cursor.className = 'cursor';
+  termBody.appendChild(cursor);
+
+  // ---- Contact form -> mailto ----
+  document.getElementById('contactForm').addEventListener('submit', function(e){
+    e.preventDefault();
+    const nombre = document.getElementById('nombre').value;
+    const empresa = document.getElementById('empresa').value;
+    const correo = document.getElementById('correo').value;
+    const servicio = document.getElementById('servicio').value;
+    const mensaje = document.getElementById('mensaje').value;
+
+    const subject = encodeURIComponent(`Solicitud de contacto — ${servicio}`);
+    const body = encodeURIComponent(
+`Nombre: ${nombre}
+Empresa: ${empresa || 'N/A'}
+Correo: ${correo}
+Servicio de interés: ${servicio}
+
+Mensaje:
+${mensaje}`
+    );
+
+    window.location.href = `mailto:d15540r@seclab42.com?subject=${subject}&body=${body}`;
+  });
+</script>
+
+</body>
+</html>
